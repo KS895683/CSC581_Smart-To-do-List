@@ -1,0 +1,31 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nlp-processor
+spec:
+  replicas: 3 # For your scaling demo
+  selector:
+    matchLabels:
+      app: nlp-processor
+  template:
+    metadata:
+      labels:
+        app: nlp-processor
+    spec:
+      containers:
+      - name: nlp-app
+        image: ks895683/nlp-processor:v1
+        ports:
+        - containerPort: 5000
+        resources:
+          requests:
+            memory: "64Mi"
+            cpu: "100m"
+          limits:
+            memory: "128Mi"
+            cpu: "200m"
+      - name: metrics-sidecar
+        image: your-dockerhub-username/nlp-processor:v1
+        command: ["python", "metrics.py"] # Override CMD to run sidecar
+        ports:
+        - containerPort: 9090
