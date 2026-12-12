@@ -2,11 +2,25 @@ from flask import Flask, request, jsonify
 import requests
 import uuid
 import datetime
+import json
+import os
 
 app = Flask(__name__)
 
-# In-memory storage for Milestone 2 (will become PVC-backed later)
-todos = {}
+# Path to the persistent storage
+DATA_FILE = "/data/todos.json"
+
+def load_todos():
+    if os.path.exists(DATA_FILE):
+        with open(DATA_FILE, 'r') as f:
+            return json.load(f)
+    return {}
+
+def save_todos():
+    with open(DATA_FILE, 'w') as f:
+        json.dump(todos, f)
+
+todos = load_todos()
 
 @app.route('/todos', methods=['POST'])
 def create_todo():
@@ -16,14 +30,12 @@ def create_todo():
     if not text:
         return jsonify({"error": "Text is required"}), 400
 
-    # 1. Send to NLP Processor via Kubernetes DNS
     try:
         nlp_response = requests.post('http://nlp-service/process', json={"text": text})
         nlp_data = nlp_response.json()
     except Exception as e:
         return jsonify({"error": "NLP Service unavailable", "details": str(e)}), 503
 
-    # 2. Construct Todo object
     todo_id = str(uuid.uuid4())[:8]
     todo = {
         "id": todo_id,
@@ -34,8 +46,8 @@ def create_todo():
         "created_at": datetime.datetime.now().isoformat()
     }
     
-    # 3. Save (In-memory for now)
     todos[todo_id] = todo
+    save_todos() # Save to disk!
     
     return jsonify(todo), 201
 
@@ -45,4 +57,3 @@ def get_todos():
 
 if __name__ == '__main__':
     app.run(host='0.0.0.0', port=8080)
-    

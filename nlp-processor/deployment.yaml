@@ -25,7 +25,7 @@ spec:
             memory: "128Mi"
             cpu: "200m"
       - name: metrics-sidecar
-        image: your-dockerhub-username/nlp-processor:v1
+        image: ks895683/nlp-processor:v1
         command: ["python", "metrics.py"] # Override CMD to run sidecar
         ports:
         - containerPort: 9090

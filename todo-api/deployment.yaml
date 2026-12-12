@@ -14,7 +14,13 @@ spec:
     spec:
       containers:
       - name: todo-api
-        image: ks895683/todo-api:v1
+        image: ks895683/todo-api:v2 # We are bumping to v2
         ports:
         - containerPort: 8080
-        
+        volumeMounts:
+        - name: todo-storage
+          mountPath: /data
+      volumes:
+      - name: todo-storage
+        persistentVolumeClaim:
+          claimName: todo-storage-pvc
